@@ -1,0 +1,29 @@
+# Media Catalog Studio 1.0.0 — initial source release
+
+Windows 10/11 x64, C# WPF, .NET 10, SQLite. This package is source, not a compiled installer. No Windows build or live API test was possible in the authoring environment.
+
+## Build on Windows
+1. Install the .NET 10 SDK and optionally Inno Setup 6.
+2. Extract this archive, open PowerShell in the extracted folder, run `powershell -ExecutionPolicy Bypass -File .\Build.ps1`.
+3. Run `dist\MediaCatalogStudio_1.0.0_Setup.exe` if Inno Setup was installed, or extract the generated portable ZIP and launch MediaCatalogStudio.exe.
+Alternatively push all contents (including .github) to a GitHub repository and run the Windows build workflow. Tag v1.0.0 for a release.
+
+## First use
+Add folders on Dashboard. In Settings enter a TMDB API read access token from https://www.themoviedb.org/settings/api and save. Optional FFprobe executable path (otherwise PATH is tried). Scan; review uncertain matches in Metadata. Double-click to edit and lock metadata or search alternative matches. Collections include TMDB franchises, genres, decades, series, custom groups, possible duplicates. To add to a custom group, select catalog rows, switch to Collections, select the custom group and click Add selected catalog items. Missing Media checks TMDB franchise and series episode lists (including specials and potentially future entries). Not cataloged does not mean definitely absent from disk. Exports operate on the active view. Printable HTML can be printed to PDF using a browser.
+
+Catalog and settings reside in %LOCALAPPDATA%\MediaCatalogStudio. Token is stored in local settings JSON in plaintext; do not share it. Backups cover SQLite catalog only; separately copy settings.json for custom groups and folders. No media files are modified by scanning, metadata edits or collection management. Disconnected files are retained with availability status; removing a source does not purge its catalog entries.
+
+## Known limitations / future work
+- Initial implementation uses TMDB and basic same-name NFO only. TVmaze, TVDB, OMDb, richer NFO and ID lookup remain to be implemented.
+- Poster path is stored but poster browsing is not yet implemented. Theme changes window background only. Custom group creation, addition and deletion work in source; rename/removal of individual memberships not yet included. Universe groups can be created manually. No automatic universe mapping.
+- No native PDF generation (print HTML instead), per-drive charts, collection completeness percentage, persistent column layouts, direct in-app installation of updates or update integrity verification yet. GitHub release checking and release-page opening are implemented. 
+- Multi-episode filename parsing handles first episode only. Duplicate candidates are not content-hash verified. Cataloging large collections may be slow. API errors and unavailable files require review.
+- Future extension interfaces for media server integrations and folder planning are present; no physical move/copy/delete implementation. Future folder organization should use preview, collision detection, explicit confirmation, verified transfers and a recovery journal.
+
+## Acceptance checks (not yet executed on Windows)
+- Build and launch; installer custom location and uninstall (catalog should remain).
+- Scan folders on two drives with movie and episode samples; check file hashes before and after.
+- Verify restart persistence, incremental scan, cancellation, locked metadata, disconnected drive behavior.
+- With valid TMDB token, compare results with actual titles; verify ambiguous matches require review, franchise grouping and missing title results.
+- Test editing via double-click, custom collection membership, duplicate candidates, filtering, exports and backup/restore.
+- Test update checker with a configured GitHub repo.
