@@ -27,3 +27,10 @@ Catalog and settings reside in %LOCALAPPDATA%\MediaCatalogStudio. Token is store
 - With valid TMDB token, compare results with actual titles; verify ambiguous matches require review, franchise grouping and missing title results.
 - Test editing via double-click, custom collection membership, duplicate candidates, filtering, exports and backup/restore.
 - Test update checker with a configured GitHub repo.
+
+## v1.1.0 — franchise and text catalog update
+- Install over v1.0.0 using the same destination; catalog and settings remain in LocalAppData. Close the app before installation and back up the database plus settings.json first.
+- Collections > Refresh franchises online checks existing movies by TMDB ID, retries unresolved matches, and checks known collection member IDs. Locked records are preserved. TMDB does not define every franchise; select movies and use Assign franchise to group these manually. This action locks the selected metadata; an empty name removes the assignment. Unambiguous title-only matches are marked probable and should be reviewed.
+- Collections > New custom collection, select it, then Edit custom collection members. Search, check/uncheck titles, and save. Rename and delete are also available. No files are moved.
+- File > Export organized text catalog (all media) exports available titles from the entire catalog, with franchises alphabetical and movies chronological within them, standalone movies alphabetical, TV series by season/episode, and other media last. Duplicate identified media are consolidated. Unavailable files are excluded and counted in the header. Current-view TXT export uses the same formatting except the missing media view.
+- This release is source only; Windows compilation and runtime acceptance testing are required. Existing limitations in the previous release remain unless explicitly described above.
