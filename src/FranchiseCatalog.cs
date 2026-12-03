@@ -3,7 +3,7 @@ namespace MediaCatalogStudio;
 
 public record FranchiseTitle(string Title,int Year,int Id=0);
 public record FranchiseDefinition(string Name,string Kind,List<FranchiseTitle> Titles,string Scope);
-public record FranchiseSummary(string Collection,string Kind,int Owned,int? Total,int? Missing,string Completeness,string Scope);
+public record FranchiseSummary(string Collection,string Kind,int Owned,int? Total,int? Missing,string Completeness,string Scope){public double Percent=>Total is >0?100.0*Owned/Total.Value:0;public string OwnershipLabel=>Total.HasValue?$"{Owned} / {Total} owned":$"{Owned} owned • total unknown";public string MissingLabel=>Missing is null?"Checklist unavailable":Missing==0?"Collection complete":$"{Missing} titles missing";}
 public static class FranchiseCatalog {
     // Curated theatrical-film checklists. These are deliberately dated, not a claim
     // to include every spin-off, television series or future release.
@@ -122,7 +122,8 @@ Dark Phoenix|2019|320288
 The New Mutants|2020|340102
 """)
     ];
-    public static bool Matches(Media m,FranchiseTitle t)=>m.Type=="Movie"&&(m.TmdbId>0&&t.Id>0?m.TmdbId==t.Id:m.Year==t.Year&&Metadata.Norm(m.Title)==Metadata.Norm(t.Title));
+    static string TitleKey(string s)=>Metadata.Norm(s) switch {"godzilla2kingofthemonsters"=>"godzillakingofthemonsters","godzillaandkongthenewempire"=>"godzillaxkongthenewempire","theconjuring4lastrites"=>"theconjuringlastrites","theconjuring3thedevilmademedoit"=>"theconjuringthedevilmademedoit","thenun2"=>"thenunii","conjuring"=>"theconjuring","conjuring2"=>"theconjuring2",var n=>n};
+public static bool Matches(Media m,FranchiseTitle t)=>m.Type=="Movie"&&((m.TmdbId>0&&t.Id>0&&m.TmdbId==t.Id)||(m.Year>0&&m.Year==t.Year&&TitleKey(m.Title)==TitleKey(t.Title)));
     public static string Key(Media m)=>m.TmdbId>0?"id:"+m.TmdbId:"title:"+Metadata.Norm(m.Title)+":"+m.Year;
     static string Canonical(string s){
         var n=Metadata.Norm(s);
@@ -143,7 +144,7 @@ The New Mutants|2020|340102
     public static List<FranchiseDefinition> Definitions(IEnumerable<Media> input,IEnumerable<FranchiseDefinition> online){
         var rows=input.Where(m=>m.Type=="Movie"&&m.Available).ToList();
         var defs=online.Concat(Curated).GroupBy(d=>(d.Kind,Canonical(d.Name))).Select(g=>new FranchiseDefinition(g.Key.Item2,g.Key.Kind,MergeTitles(g.SelectMany(x=>x.Titles)),string.Join("; ",g.Select(x=>x.Scope).Distinct()))).ToList();
-        return defs.Where(d=>rows.Any(m=>d.Titles.Any(t=>Matches(m,t))||(d.Kind=="Franchise"&&Name(m).Equals(d.Name,StringComparison.OrdinalIgnoreCase)))).ToList();
+        return defs.Where(d=>d.Kind=="Universe"||rows.Any(m=>d.Titles.Any(t=>Matches(m,t))||(d.Kind=="Franchise"&&Name(m).Equals(d.Name,StringComparison.OrdinalIgnoreCase)))).ToList();
     }
     public static IEnumerable<string> Groups(Media m,IReadOnlyList<FranchiseDefinition> defs,IReadOnlySet<string> visible){
         if(m.Type!="Movie")yield break;

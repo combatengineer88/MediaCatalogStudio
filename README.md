@@ -40,3 +40,6 @@ Adds in-app installer download, SHA-256 validation when GitHub supplies a digest
 
 ### v1.2.0
 Collection completeness distinguishes verified incomplete franchises from singleton unverified assignments. Use Refresh franchises online to discover membership and Refresh completeness to cache released TMDB collection parts; no media rescan required. Curated Star Wars and cinematic-universe lists cover theatrical films including selected releases through December 2026, not every spin-off or future release. Missing titles and percentages count distinct identified films, not files; unknown totals stay unknown. Existing metadata is not rewritten by the collection grouping layer.
+
+### v1.3.0
+Modernized sidebar, rounded controls, light/dark palettes, collection progress cards and bars. All curated universes are visible even with zero matched titles. Title/year fallback handles selected aliases. Hide selected genre, toggle all genres, or restore hidden genres in Collections; preferences persist and do not alter media or metadata.

@@ -15,3 +15,4 @@ var text=TextCatalog.Render(rows,online);
 Assert(text.IndexOf("MOVIE FRANCHISES")<text.IndexOf("STANDALONE MOVIES"),"Export franchises first");
 Assert(!text.Contains("STAR WARS ANTHOLOGY"),"Export uses canonical franchise names");
 Console.WriteLine("Collection regression checks completed.");
+Assert(summaries.Any(s=>s.Collection=="MonsterVerse"&&s.Owned==0),"MonsterVerse visible with zero owned");Assert(summaries.Any(s=>s.Collection=="The Conjuring Universe"&&s.Owned==0),"Conjuring visible with zero owned");Assert(FranchiseCatalog.Matches(M("The Nun 2",2023,0),new("The Nun II",2023,968051)),"Nun title alias");Assert(!FranchiseCatalog.Matches(M("Godzilla",1998,0),new("Godzilla",2014,124905)),"Remake excluded");
