@@ -43,3 +43,6 @@ Collection completeness distinguishes verified incomplete franchises from single
 
 ### v1.3.0
 Modernized sidebar, rounded controls, light/dark palettes, collection progress cards and bars. All curated universes are visible even with zero matched titles. Title/year fallback handles selected aliases. Hide selected genre, toggle all genres, or restore hidden genres in Collections; preferences persist and do not alter media or metadata.
+
+### v1.3.1
+Explicit foreground bindings for collection cards and completeness labels, plus theme-aware menu and status surfaces. Installer identity and catalog storage remain unchanged.
