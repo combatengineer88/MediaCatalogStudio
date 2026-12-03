@@ -10,7 +10,7 @@ public static class FranchiseCatalog {
     static List<FranchiseTitle> Titles(string text) => text.Split('\n',StringSplitOptions.RemoveEmptyEntries).Select(line=>{
         var p=line.Trim().Split('|');return new FranchiseTitle(p[0],int.Parse(p[1]),p.Length>2?int.Parse(p[2]):0);
     }).ToList();
-    static FranchiseDefinition D(string name,string kind,string list)=>new(name,kind,Titles(list),"Curated theatrical films through 2025");
+    static FranchiseDefinition D(string name,string kind,string list)=>new(name,kind,Titles(list),"Curated theatrical checklist (selected releases through Dec 2026)");
     public static readonly List<FranchiseDefinition> Curated=[
         D("Star Wars Collection","Franchise", """
 Star Wars|1977|11
@@ -25,6 +25,7 @@ Rogue One: A Star Wars Story|2016|330459
 Star Wars: The Last Jedi|2017|181808
 Solo: A Star Wars Story|2018|348350
 Star Wars: The Rise of Skywalker|2019|181812
+Star Wars: The Mandalorian and Grogu|2026
 """),
         D("Marvel Cinematic Universe","Universe", """
 Iron Man|2008|1726
@@ -64,6 +65,7 @@ Deadpool & Wolverine|2024|533535
 Captain America: Brave New World|2025|822119
 Thunderbolts*|2025|986056
 The Fantastic Four: First Steps|2025|617126
+Spider-Man: Brand New Day|2026
 """),
         D("DC Extended Universe","Universe", """
 Man of Steel|2013|49521
@@ -84,6 +86,7 @@ Aquaman and the Lost Kingdom|2023|572802
 """),
         D("DC Universe (DCU)","Universe", """
 Superman|2025|1061474
+Supergirl|2026
 """),
         D("MonsterVerse","Universe", """
 Godzilla|2014|124905
@@ -130,9 +133,16 @@ The New Mutants|2020|340102
         if(Curated[0].Titles.Any(t=>Matches(m,t)))return Curated[0].Name;
         return Canonical(m.Collection);
     }
+    static List<FranchiseTitle> MergeTitles(IEnumerable<FranchiseTitle> input){
+        List<FranchiseTitle> result=[];
+        foreach(var t in input.OrderByDescending(t=>t.Id>0)){
+            if(!result.Any(r=>(r.Id>0&&t.Id>0?r.Id==t.Id:r.Year==t.Year&&Metadata.Norm(r.Title)==Metadata.Norm(t.Title))))result.Add(t);
+        }
+        return result;
+    }
     public static List<FranchiseDefinition> Definitions(IEnumerable<Media> input,IEnumerable<FranchiseDefinition> online){
         var rows=input.Where(m=>m.Type=="Movie"&&m.Available).ToList();
-        var defs=online.Concat(Curated).GroupBy(d=>(d.Kind,Canonical(d.Name))).Select(g=>new FranchiseDefinition(g.Key.Item2,g.Key.Kind,g.SelectMany(x=>x.Titles).GroupBy(t=>t.Id>0?"id:"+t.Id:"title:"+Metadata.Norm(t.Title)+":"+t.Year).Select(x=>x.First()).ToList(),string.Join("; ",g.Select(x=>x.Scope).Distinct()))).ToList();
+        var defs=online.Concat(Curated).GroupBy(d=>(d.Kind,Canonical(d.Name))).Select(g=>new FranchiseDefinition(g.Key.Item2,g.Key.Kind,MergeTitles(g.SelectMany(x=>x.Titles)),string.Join("; ",g.Select(x=>x.Scope).Distinct()))).ToList();
         return defs.Where(d=>rows.Any(m=>d.Titles.Any(t=>Matches(m,t))||(d.Kind=="Franchise"&&Name(m).Equals(d.Name,StringComparison.OrdinalIgnoreCase)))).ToList();
     }
     public static IEnumerable<string> Groups(Media m,IReadOnlyList<FranchiseDefinition> defs,IReadOnlySet<string> visible){

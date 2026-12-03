@@ -30,6 +30,9 @@ jobs:
           $installer = Get-Content Installer.iss -Raw
           if ($installer -notmatch "(?m)^AppVersion=$([regex]::Escape($version))\s*$") { throw "Installer version differs" }
           "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Collection regression tests
+        shell: pwsh
+        run: dotnet run --project tests/CollectionTests.csproj -c Release
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
       - name: Build
