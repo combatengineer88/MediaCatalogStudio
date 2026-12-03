@@ -1,0 +1,17 @@
+using MediaCatalogStudio;
+static void Assert(bool condition,string message){if(!condition)throw new Exception(message);Console.WriteLine("PASS: "+message);}
+Media M(string title,int year,int id,string collection="",bool available=true)=>new(){Title=title,Year=year,TmdbId=id,Collection=collection,Type="Movie",Available=available,Path=Guid.NewGuid().ToString()};
+var rows=new List<Media>{M("Star Wars",1977,11,"Star Wars Collection"),M("Rogue One: A Star Wars Story",2016,330459,"Star Wars Anthology"),M("Star Wars",1977,11,"Star Wars Collection"),M("Iron Man",2008,1726),M("Example",2001,999999,"Example Collection"),M("Second Example",2002,999998,"Example Two Collection"),M("Missing sequel",2004,999996,"Example Two Collection",false)};
+var online=new List<FranchiseDefinition>{new("Example Collection","Franchise",[new("Example",2001,999999)],"Test"),new("Example Two Collection","Franchise",[new("Second Example",2002,999998),new("Missing sequel",2004,999996)],"Test")};
+var defs=FranchiseCatalog.Definitions(rows,online);var visible=FranchiseCatalog.Visible(rows,defs);var summaries=FranchiseCatalog.Summaries(rows,defs,visible);var missing=FranchiseCatalog.Missing(rows,defs,visible);
+Assert(!visible.Contains("Example Collection"),"Verified singleton suppressed");
+Assert(visible.Contains("Example Two Collection"),"One owned title in real franchise retained");
+Assert(!visible.Contains("Star Wars Anthology"),"Anthology alias merged");
+Assert(summaries.Single(s=>s.Collection=="Star Wars Collection").Owned==2,"Duplicate copies do not inflate ownership");
+Assert(summaries.Single(s=>s.Collection=="Example Two Collection").Missing==1,"Unavailable file is missing");
+Assert(missing.Any(m=>m.Title=="Missing sequel"),"Missing title identified");
+Assert(FranchiseCatalog.Groups(rows[3],defs,visible).Contains("Universe: Marvel Cinematic Universe"),"Universe membership");
+var text=TextCatalog.Render(rows,online);
+Assert(text.IndexOf("MOVIE FRANCHISES")<text.IndexOf("STANDALONE MOVIES"),"Export franchises first");
+Assert(!text.Contains("STAR WARS ANTHOLOGY"),"Export uses canonical franchise names");
+Console.WriteLine("Collection regression checks completed.");
