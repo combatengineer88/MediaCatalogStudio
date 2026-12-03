@@ -37,3 +37,6 @@ Catalog and settings reside in %LOCALAPPDATA%\MediaCatalogStudio. Token is store
 
 ### v1.1.1
 Adds in-app installer download, SHA-256 validation when GitHub supplies a digest, local catalog/settings backup, and interactive installation into the current installation directory. Relaunch through the installer checkbox. Windows runtime verification required.
+
+### v1.2.0
+Collection completeness distinguishes verified incomplete franchises from singleton unverified assignments. Use Refresh franchises online to discover membership and Refresh completeness to cache released TMDB collection parts; no media rescan required. Curated Star Wars and cinematic-universe lists cover theatrical films through 2025, not every spin-off or future release. Missing titles and percentages count distinct identified films, not files; unknown totals stay unknown. Existing metadata is not rewritten by the collection grouping layer.
