@@ -46,3 +46,6 @@ Modernized sidebar, rounded controls, light/dark palettes, collection progress c
 
 ### v1.3.1
 Explicit foreground bindings for collection cards and completeness labels, plus theme-aware menu and status surfaces. Installer identity and catalog storage remain unchanged.
+
+### v1.3.2
+TV episode checks recover numbering from filenames and local episode NFOs, support combined episode files, respect locked corrections, include unambiguously matching unidentified series rows, and omit unaired episodes and specials. Unresolved local numbering is reported for review rather than guessing missing episodes. Existing media stays unchanged; rerun Check missing TV episodes.

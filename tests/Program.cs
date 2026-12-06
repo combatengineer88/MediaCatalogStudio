@@ -16,3 +16,17 @@ Assert(text.IndexOf("MOVIE FRANCHISES")<text.IndexOf("STANDALONE MOVIES"),"Expor
 Assert(!text.Contains("STAR WARS ANTHOLOGY"),"Export uses canonical franchise names");
 Console.WriteLine("Collection regression checks completed.");
 Assert(summaries.Any(s=>s.Collection=="MonsterVerse"&&s.Owned==0),"MonsterVerse visible with zero owned");Assert(summaries.Any(s=>s.Collection=="The Conjuring Universe"&&s.Owned==0),"Conjuring visible with zero owned");Assert(FranchiseCatalog.Matches(M("The Nun 2",2023,0),new("The Nun II",2023,968051)),"Nun title alias");Assert(!FranchiseCatalog.Matches(M("Godzilla",1998,0),new("Godzilla",2014,124905)),"Remake excluded");
+var tv=new List<Media>{
+ new(){Type="TV",Title="Example TV",TmdbId=99,Path=@"C:\TV\Example TV S01E01.mkv",Season=-1,Episode=-1},
+ new(){Type="TV",Title="Example TV",TmdbId=99,Path=@"C:\TV\Example TV S01E02E03.mkv",Season=1,Episode=2},
+ new(){Type="TV",Title="Example TV",TmdbId=99,Path=@"C:\TV\Example TV 1x04.mkv",Season=-1,Episode=-1},
+ new(){Type="TV",Title="Example TV",TmdbId=99,Path=@"C:\TV\Example TV S01E05.mkv",Available=false}
+};
+var today=new DateTime(2026,12,5);
+var expected=Enumerable.Range(1,6).Select(i=>(1,i,"Episode "+i,i==6?"2027-01-01":"2020-01-01")).Append((0,1,"Special","2020-01-01"));
+var missingTv=EpisodeCoverage.Compare("Example TV",expected,tv,today);
+Assert(missingTv.Count==1&&missingTv[0].Title.StartsWith("S01E05"),"Filename recovery, combined episodes, unavailable files, future episodes and specials");
+tv.Add(new(){Type="TV",Title="Example TV",Path=@"C:\TV\unknown.mkv",Season=-1,Episode=-1});
+Assert(EpisodeCoverage.Compare("Example TV",expected,tv,today).Single().Status=="TV review required","Unknown local numbering does not falsely mark episodes missing");
+Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01-E03.mkv"}).Count==3,"Episode range");
+Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01.mkv",Locked=true,Season=2,Episode=4}).SetEquals(new[]{(2,4)}),"Locked correction respected");
