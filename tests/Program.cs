@@ -38,3 +38,10 @@ Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01-E03.mkv"}).Set
 var check=TvMatching.Evaluate("Example TV","TVDB",expected.ToList(),tv.Take(4).ToList(),false,today);
 Assert(check.Summary.Total==5&&check.Summary.Owned==4&&check.Summary.Missing==1,"TV completeness uses unique released episodes");
 Assert(TvMatching.Evaluate("Example TV","TVDB",expected.ToList(),tv,true,today).Summary.Total==null,"Unknown numbering suppresses percentage");
+
+var aliases=new List<Media>{new(){Type="TV",Title="Show",TvdbId=123,Path="a",Season=1,Episode=1},new(){Type="TV",Title="Show (2020)",TvdbId=123,Path="b",Season=1,Episode=2},new(){Type="TV",Title="Show",TvdbId=456,Path="c",Season=1,Episode=1},new(){Type="TV",Title="Show",Path="d",Season=1,Episode=3},new(){Type="TV",Title="Other alias",TvdbId=123,TmdbId=77,Path="e",Season=1,Episode=3},new(){Type="TV",Title="Another alias",TmdbId=77,Path="f",Season=1,Episode=4}};
+var combined=SeriesGrouping.Build(aliases);
+Assert(combined.Single(g=>g.Key=="tvdb:123").Count()==4,"Same TVDB ID and unambiguous TMDB crosswalk combine aliases");
+Assert(combined.Single(g=>g.Key=="tvdb:456").Count()==1,"Different TVDB IDs remain separate");
+Assert(combined.Any(g=>g.Key.StartsWith("title:")&&g.Any(m=>m.Path=="d")),"Ambiguous unidentified title stays separate");
+Assert(SeriesGrouping.Labels(combined).Values.Distinct(StringComparer.OrdinalIgnoreCase).Count()==combined.Count,"Distinct collection labels");
