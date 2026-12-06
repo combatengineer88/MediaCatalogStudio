@@ -58,3 +58,6 @@ Provider attribution beside version badge and About > Credits. Official TMDB lon
 
 ### v1.4.2
 TV series grouping prioritizes confirmed TVDB IDs, with unambiguous local TMDB crosswalks and conservative title fallback. Shared episode ordering and combined series collections; different confirmed identities stay separate. No file moves or title rewrites.
+
+### v1.4.3
+Combined TV episodes support spaced and compact E-prefixed ranges. Matching locked metadata preserves filename coverage; conflicting corrections remain authoritative.

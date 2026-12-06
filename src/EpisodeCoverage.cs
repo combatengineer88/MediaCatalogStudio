@@ -5,13 +5,13 @@ namespace MediaCatalogStudio;
 public static class EpisodeCoverage {
  public static HashSet<(int Season,int Episode)> Numbers(Media m){
  var result=new HashSet<(int Season,int Episode)>();
- // Explicit locked metadata is authoritative; otherwise supplement legacy fields
- // using the filename and episode NFO, without modifying either file.
- if(m.Locked){if(m.Season>=0&&m.Episode>0)result.Add((m.Season,m.Episode));return result;}
+ // Matching locked metadata preserves combined coverage; conflicting corrections win.
+ 
  var stem=Path.GetFileNameWithoutExtension(m.Path);
- var matches=Regex.Matches(stem,@"(?i)(?<![A-Za-z0-9])S(?<s>\d{1,2})[ ._-]*E(?<e>\d{1,3})(?!\d)(?<tail>(?:[ ._]*E\d{1,3}(?!\d))*)(?<range>-[Ee]?\d{1,3}(?!\d|[A-Za-z]))?");
- foreach(Match x in matches){int s=int.Parse(x.Groups["s"].Value),e=int.Parse(x.Groups["e"].Value);result.Add((s,e));foreach(Match t in Regex.Matches(x.Groups["tail"].Value,@"\d+"))result.Add((s,int.Parse(t.Value)));if(x.Groups["range"].Success&&int.TryParse(x.Groups["range"].Value.TrimStart('-','E','e'),out var end)&&end>=e&&end-e<=30)for(int i=e;i<=end;i++)result.Add((s,i));}
+ var matches=Regex.Matches(stem,@"(?i)(?<![A-Za-z0-9])S(?<s>\d{1,2})[ ._-]*E(?<e>\d{1,3})(?!\d)(?<tail>(?:[ ._]*E\d{1,3}(?!\d))*)(?:\s*[-–—]\s*[Ee]\s*(?<end>\d{1,3})(?!\d|[A-Za-z])|-(?<end>\d{1,3})(?!\d|[A-Za-z]))?");
+ foreach(Match x in matches){int s=int.Parse(x.Groups["s"].Value),e=int.Parse(x.Groups["e"].Value);result.Add((s,e));foreach(Match t in Regex.Matches(x.Groups["tail"].Value,@"\d+"))result.Add((s,int.Parse(t.Value)));if(x.Groups["end"].Success&&int.TryParse(x.Groups["end"].Value,out var end)&&end>=e&&end-e<=30)for(int i=e;i<=end;i++)result.Add((s,i));}
  foreach(Match x in Regex.Matches(stem,@"(?i)(?<![A-Za-z0-9])(?<s>\d{1,2})x(?<e>\d{1,3})(?!\d|[A-Za-z])"))result.Add((int.Parse(x.Groups["s"].Value),int.Parse(x.Groups["e"].Value)));
+ if(m.Locked&&m.Season>=0&&m.Episode>0){if(!result.Contains((m.Season,m.Episode))){result.Clear();result.Add((m.Season,m.Episode));}return result;}
  try{var path=Path.ChangeExtension(m.Path,".nfo");if(File.Exists(path)){var root=XDocument.Load(path).Root;if(root?.Name.LocalName=="episodedetails"&&int.TryParse(root.Element("season")?.Value,out var s)&&int.TryParse(root.Element("episode")?.Value,out var e)&&s>=0&&e>0){if(result.Count==0||result.Any(p=>p.Season==s&&p.Episode==e))result.Add((s,e));else return [];}}}catch{}
  if(result.Count==0&&m.Season>=0&&m.Episode>0)result.Add((m.Season,m.Episode));
  return result;

@@ -45,3 +45,14 @@ Assert(combined.Single(g=>g.Key=="tvdb:123").Count()==4,"Same TVDB ID and unambi
 Assert(combined.Single(g=>g.Key=="tvdb:456").Count()==1,"Different TVDB IDs remain separate");
 Assert(combined.Any(g=>g.Key.StartsWith("title:")&&g.Any(m=>m.Path=="d")),"Ambiguous unidentified title stays separate");
 Assert(SeriesGrouping.Labels(combined).Values.Distinct(StringComparer.OrdinalIgnoreCase).Count()==combined.Count,"Distinct collection labels");
+
+foreach(var pattern in new[]{"S03E01 - E02","S03E01-E02","S03E01- E02","S03E01 -E02","S03E01 – E02","S03E01 — E02","S03E01E02","S03E01-02"}){
+ var file=new Media{Path=@"C:\TV\Show "+pattern+".mkv",Type="TV",Season=3,Episode=1};
+ Assert(EpisodeCoverage.Numbers(file).SetEquals(new[]{(3,1),(3,2)}),"Combined filename: "+pattern);
+ file.Locked=true;
+ Assert(EpisodeCoverage.Numbers(file).SetEquals(new[]{(3,1),(3,2)}),"Locked combined filename: "+pattern);
+ var result=TvMatching.Evaluate("Show","TVDB",new(){(3,1,"One","2020-01-01"),(3,2,"Two","2020-01-01")},new(){file},false,today);
+ Assert(result.Summary.Owned==2&&result.Summary.Missing==0,"Completeness counts both episodes: "+pattern);
+}
+Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S03E01 - 123.mkv"}).SetEquals(new[]{(3,1)}),"Spaced numeric title is not treated as a range");
+Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S03E01-E02.mkv",Locked=true,Season=4,Episode=5}).SetEquals(new[]{(4,5)}),"Conflicting locked correction remains authoritative");
