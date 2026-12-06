@@ -61,3 +61,6 @@ TV series grouping prioritizes confirmed TVDB IDs, with unambiguous local TMDB c
 
 ### v1.4.3
 Combined TV episodes support spaced and compact E-prefixed ranges. Matching locked metadata preserves filename coverage; conflicting corrections remain authoritative.
+
+### v1.4.4
+Recalculate television completeness against current grouped local records using the fetched episode checklist; Collections refresh now checks TV when a series is selected. Episode diagnostics shows stored and counted episode numbers and provider checklist. Conflicting NFO is ignored only when filename and stored numbering agree.

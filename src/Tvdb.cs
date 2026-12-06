@@ -27,3 +27,7 @@ public static class TvMatching{
  }
  public static TvCheck Review(string title,string scope,string reason,int owned=0)=>new(new(title,"Series",owned,null,null,"Review",scope),[new(title,reason,0,"TV review required")]);
 }
+
+public record TvSnapshot(string Scope,string Order,string Mode,bool Specials,List<(int Season,int Episode,string Name,string AirDate)> Expected){
+ public TvCheck Evaluate(string title,List<Media> local)=>TvMatching.Evaluate(title,Scope,Expected,local,Specials,DateTime.Today);
+}

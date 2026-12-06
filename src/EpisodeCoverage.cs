@@ -12,7 +12,7 @@ public static class EpisodeCoverage {
  foreach(Match x in matches){int s=int.Parse(x.Groups["s"].Value),e=int.Parse(x.Groups["e"].Value);result.Add((s,e));foreach(Match t in Regex.Matches(x.Groups["tail"].Value,@"\d+"))result.Add((s,int.Parse(t.Value)));if(x.Groups["end"].Success&&int.TryParse(x.Groups["end"].Value,out var end)&&end>=e&&end-e<=30)for(int i=e;i<=end;i++)result.Add((s,i));}
  foreach(Match x in Regex.Matches(stem,@"(?i)(?<![A-Za-z0-9])(?<s>\d{1,2})x(?<e>\d{1,3})(?!\d|[A-Za-z])"))result.Add((int.Parse(x.Groups["s"].Value),int.Parse(x.Groups["e"].Value)));
  if(m.Locked&&m.Season>=0&&m.Episode>0){if(!result.Contains((m.Season,m.Episode))){result.Clear();result.Add((m.Season,m.Episode));}return result;}
- try{var path=Path.ChangeExtension(m.Path,".nfo");if(File.Exists(path)){var root=XDocument.Load(path).Root;if(root?.Name.LocalName=="episodedetails"&&int.TryParse(root.Element("season")?.Value,out var s)&&int.TryParse(root.Element("episode")?.Value,out var e)&&s>=0&&e>0){if(result.Count==0||result.Any(p=>p.Season==s&&p.Episode==e))result.Add((s,e));else return [];}}}catch{}
+ try{var path=Path.ChangeExtension(m.Path,".nfo");if(File.Exists(path)){var root=XDocument.Load(path).Root;if(root?.Name.LocalName=="episodedetails"&&int.TryParse(root.Element("season")?.Value,out var s)&&int.TryParse(root.Element("episode")?.Value,out var e)&&s>=0&&e>0){if(result.Count==0||result.Contains((s,e)))result.Add((s,e));else if(m.Season>=0&&m.Episode>0&&result.Contains((m.Season,m.Episode))){/* Stored numbering and filename agree; ignore conflicting sidecar. */}else return [];}}}catch{}
  if(result.Count==0&&m.Season>=0&&m.Episode>0)result.Add((m.Season,m.Episode));
  return result;
  }

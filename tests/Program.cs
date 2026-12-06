@@ -56,3 +56,11 @@ foreach(var pattern in new[]{"S03E01 - E02","S03E01-E02","S03E01- E02","S03E01 -
 }
 Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S03E01 - 123.mkv"}).SetEquals(new[]{(3,1)}),"Spaced numeric title is not treated as a range");
 Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S03E01-E02.mkv",Locked=true,Season=4,Episode=5}).SetEquals(new[]{(4,5)}),"Conflicting locked correction remains authoritative");
+
+var rose=new List<Media>();
+for(int i=1;i<=3;i++)rose.Add(new(){Type="TV",Title="Rose Red",TvdbId=123,Season=1,Episode=i,Path=@"I:\Shows\Rose Red\Rose Red - Stephen King 3-Part Mini-Series\"+$"{i:00} Rose Red - S01E{i:00} Stephen King Mini-Series 2002 Eng Ita Multi-Subs [H264-mp4].mp4"});
+var roseExpected=Enumerable.Range(1,3).Select(i=>(1,i,"Part "+i,"2002-01-01")).ToList();
+var roseSnapshot=new TvSnapshot("TheTVDB • official","official","Automatic",false,roseExpected);
+Assert(roseSnapshot.Evaluate("Rose Red",rose.Take(1).ToList()).Summary.Owned==1,"Initial checklist with one local episode");
+var roseCheck=roseSnapshot.Evaluate("Rose Red",rose);
+Assert(roseCheck.Summary.Owned==3&&roseCheck.Summary.Missing==0&&roseCheck.Missing.Count==0,"Rose Red screenshot filename regression and refreshed inventory");
