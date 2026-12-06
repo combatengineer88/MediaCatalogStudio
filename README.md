@@ -49,3 +49,6 @@ Explicit foreground bindings for collection cards and completeness labels, plus 
 
 ### v1.3.2
 TV episode checks recover numbering from filenames and local episode NFOs, support combined episode files, respect locked corrections, include unambiguously matching unidentified series rows, and omit unaired episodes and specials. Unresolved local numbering is reported for review rather than guessing missing episodes. Existing media stays unchanged; rerun Check missing TV episodes.
+
+### v1.4.0
+Optional licensed TheTVDB v4 credentials in local settings; TVDB/TMDB selection, series identity assignment and aired/DVD/alternate order selection, TV series completeness summaries. TVDB data supplied by TheTVDB (https://thetvdb.com/). No key embedded. Existing files unchanged.

@@ -34,3 +34,7 @@ Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01.mkv",Locked=tr
 Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01E03.mkv"}).SetEquals(new[]{(1,1),(1,3)}),"Explicit nonconsecutive episodes");
 Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01-03.mkv"}).SetEquals(new[]{(1,1),(1,2),(1,3)}),"Numeric episode range");
 Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01-E03.mkv"}).SetEquals(new[]{(1,1),(1,2),(1,3)}),"Hyphenated E range includes intermediate episode");
+
+var check=TvMatching.Evaluate("Example TV","TVDB",expected.ToList(),tv.Take(4).ToList(),false,today);
+Assert(check.Summary.Total==5&&check.Summary.Owned==4&&check.Summary.Missing==1,"TV completeness uses unique released episodes");
+Assert(TvMatching.Evaluate("Example TV","TVDB",expected.ToList(),tv,true,today).Summary.Total==null,"Unknown numbering suppresses percentage");
