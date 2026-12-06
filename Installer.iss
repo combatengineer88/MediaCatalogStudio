@@ -1,11 +1,11 @@
 [Setup]
 AppId=MediaCatalogStudio
 AppName=Media Catalog Studio
-AppVersion=1.4.0
+AppVersion=1.4.1
 DefaultDirName={localappdata}\Programs\MediaCatalogStudio
 PrivilegesRequired=lowest
 OutputDir=dist
-OutputBaseFilename=MediaCatalogStudio_1.4.0_Setup
+OutputBaseFilename=MediaCatalogStudio_1.4.1_Setup
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
