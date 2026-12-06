@@ -17,7 +17,7 @@ public sealed class Tvdb(string key,string pin){
 }
 public record TvCheck(FranchiseSummary Summary,List<MissingRow> Missing);
 public static class TvMatching{
- public static bool Compatible(Media m,int year)=>m.Year==0||year==0||m.Year==year||EpisodeCoverage.Numbers(m).Count>0;
+ 
  public static TvCheck Evaluate(string title,string scope,List<(int Season,int Episode,string Name,string AirDate)> expected,List<Media> local,bool specials,DateTime today){
  var released=expected.Where(e=>(specials?e.Season>=0:e.Season>0)&&e.Episode>0&&EpisodeCoverage.Released(e.AirDate,today)).DistinctBy(e=>(e.Season,e.Episode)).ToList();
  var coverage=local.Where(m=>m.Available).SelectMany(EpisodeCoverage.Numbers).ToHashSet();int owned=released.Count(e=>coverage.Contains((e.Season,e.Episode)));
