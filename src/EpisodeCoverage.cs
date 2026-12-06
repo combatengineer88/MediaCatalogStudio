@@ -4,7 +4,7 @@ using System.Xml.Linq;
 namespace MediaCatalogStudio;
 public static class EpisodeCoverage {
  public static HashSet<(int Season,int Episode)> Numbers(Media m){
- var result=new HashSet<(int,int)>();
+ var result=new HashSet<(int Season,int Episode)>();
  // Explicit locked metadata is authoritative; otherwise supplement legacy fields
  // using the filename and episode NFO, without modifying either file.
  if(m.Locked){if(m.Season>=0&&m.Episode>0)result.Add((m.Season,m.Episode));return result;}
