@@ -30,3 +30,7 @@ tv.Add(new(){Type="TV",Title="Example TV",Path=@"C:\TV\unknown.mkv",Season=-1,Ep
 Assert(EpisodeCoverage.Compare("Example TV",expected,tv,today).Single().Status=="TV review required","Unknown local numbering does not falsely mark episodes missing");
 Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01-E03.mkv"}).Count==3,"Episode range");
 Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01.mkv",Locked=true,Season=2,Episode=4}).SetEquals(new[]{(2,4)}),"Locked correction respected");
+
+Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01E03.mkv"}).SetEquals(new[]{(1,1),(1,3)}),"Explicit nonconsecutive episodes");
+Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01-03.mkv"}).SetEquals(new[]{(1,1),(1,2),(1,3)}),"Numeric episode range");
+Assert(EpisodeCoverage.Numbers(new Media{Path=@"C:\TV\Show S01E01-E03.mkv"}).SetEquals(new[]{(1,1),(1,2),(1,3)}),"Hyphenated E range includes intermediate episode");
