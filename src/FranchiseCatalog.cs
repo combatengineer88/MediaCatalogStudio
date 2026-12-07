@@ -2,7 +2,7 @@ using System.Text.Json;
 namespace MediaCatalogStudio;
 
 public record FranchiseTitle(string Title,int Year,int Id=0);
-public record FranchiseDefinition(string Name,string Kind,List<FranchiseTitle> Titles,string Scope);
+public record FranchiseDefinition(string Name,string Kind,List<FranchiseTitle> Titles,string Scope,int CollectionId=0);
 public record FranchiseSummary(string Collection,string Kind,int Owned,int? Total,int? Missing,string Completeness,string Scope){public double Percent=>Total is >0?100.0*Owned/Total.Value:0;public string OwnershipLabel=>Total.HasValue?$"{Owned} / {Total} owned":$"{Owned} owned • total unknown";public string MissingLabel=>Missing is null?"Checklist unavailable":Missing==0?"Collection complete":$"{Missing} titles missing";}
 public static class FranchiseCatalog {
     // Curated theatrical-film checklists. These are deliberately dated, not a claim
@@ -26,6 +26,15 @@ Star Wars: The Last Jedi|2017|181808
 Solo: A Star Wars Story|2018|348350
 Star Wars: The Rise of Skywalker|2019|181812
 Star Wars: The Mandalorian and Grogu|2026
+"""),
+        D("Jurassic Park Collection","Franchise", """
+Jurassic Park|1993|329
+The Lost World: Jurassic Park|1997|330
+Jurassic Park III|2001|331
+Jurassic World|2015|135397
+Jurassic World: Fallen Kingdom|2018|351286
+Jurassic World Dominion|2022|507086
+Jurassic World Rebirth|2025
 """),
         D("Marvel Cinematic Universe","Universe", """
 Iron Man|2008|1726
@@ -122,28 +131,29 @@ Dark Phoenix|2019|320288
 The New Mutants|2020|340102
 """)
     ];
-    static string TitleKey(string s)=>Metadata.Norm(s) switch {"godzilla2kingofthemonsters"=>"godzillakingofthemonsters","godzillaandkongthenewempire"=>"godzillaxkongthenewempire","theconjuring4lastrites"=>"theconjuringlastrites","theconjuring3thedevilmademedoit"=>"theconjuringthedevilmademedoit","thenun2"=>"thenunii","conjuring"=>"theconjuring","conjuring2"=>"theconjuring2",var n=>n};
-public static bool Matches(Media m,FranchiseTitle t)=>m.Type=="Movie"&&((m.TmdbId>0&&t.Id>0&&m.TmdbId==t.Id)||(m.Year>0&&m.Year==t.Year&&TitleKey(m.Title)==TitleKey(t.Title)));
+    static string TitleKey(string s)=>Metadata.Norm(s) switch {"themandalorianandgrogu"=>"starwarsthemandalorianandgrogu","mandalorianandgrogu"=>"starwarsthemandalorianandgrogu","jurassicpark2"=>"thelostworldjurassicpark","jurassicpark3"=>"jurassicparkiii","godzilla2kingofthemonsters"=>"godzillakingofthemonsters","godzillaandkongthenewempire"=>"godzillaxkongthenewempire","theconjuring4lastrites"=>"theconjuringlastrites","theconjuring3thedevilmademedoit"=>"theconjuringthedevilmademedoit","thenun2"=>"thenunii","conjuring"=>"theconjuring","conjuring2"=>"theconjuring2",var n=>n};
+public static bool Matches(Media m,FranchiseTitle t)=>m.Type=="Movie"&&((m.TmdbId>0&&t.Id>0)?m.TmdbId==t.Id:(m.Year>0&&m.Year==t.Year&&TitleKey(m.Title)==TitleKey(t.Title)));
     public static string Key(Media m)=>m.TmdbId>0?"id:"+m.TmdbId:"title:"+Metadata.Norm(m.Title)+":"+m.Year;
-    static string Canonical(string s){
+    public static string Canonical(string s){
         var n=Metadata.Norm(s);
+        if(n is "jurassicparkcollection" or "jurassicworldcollection" or "jurassicpark" or "jurassicworld")return "Jurassic Park Collection";
         return n is "starwarscollection" or "starwarsanthology" or "starwarsanthologycollection" or "starwarssagacollection" or "starwars"?"Star Wars Collection":s.Trim();
     }
     public static string Name(Media m){
         if(m.Type!="Movie")return "";
-        if(Curated[0].Titles.Any(t=>Matches(m,t)))return Curated[0].Name;
+        var curated=Curated.FirstOrDefault(d=>d.Kind=="Franchise"&&d.Titles.Any(t=>Matches(m,t)));if(curated!=null)return curated.Name;
         return Canonical(m.Collection);
     }
     static List<FranchiseTitle> MergeTitles(IEnumerable<FranchiseTitle> input){
         List<FranchiseTitle> result=[];
         foreach(var t in input.OrderByDescending(t=>t.Id>0)){
-            if(!result.Any(r=>(r.Id>0&&t.Id>0?r.Id==t.Id:r.Year==t.Year&&Metadata.Norm(r.Title)==Metadata.Norm(t.Title))))result.Add(t);
+            if(!result.Any(r=>(r.Id>0&&t.Id>0?r.Id==t.Id:r.Year==t.Year&&TitleKey(r.Title)==TitleKey(t.Title))))result.Add(t);
         }
         return result;
     }
     public static List<FranchiseDefinition> Definitions(IEnumerable<Media> input,IEnumerable<FranchiseDefinition> online){
         var rows=input.Where(m=>m.Type=="Movie"&&m.Available).ToList();
-        var defs=online.Concat(Curated).GroupBy(d=>(d.Kind,Canonical(d.Name))).Select(g=>new FranchiseDefinition(g.Key.Item2,g.Key.Kind,MergeTitles(g.SelectMany(x=>x.Titles)),string.Join("; ",g.Select(x=>x.Scope).Distinct()))).ToList();
+        var defs=online.Concat(Curated).GroupBy(d=>(d.Kind,Canonical(d.Name))).Select(g=>new FranchiseDefinition(g.Key.Item2,g.Key.Kind,MergeTitles(g.SelectMany(x=>x.Titles)),string.Join("; ",g.Select(x=>x.Scope).Distinct()),g.Select(x=>x.CollectionId).FirstOrDefault(id=>id>0))).ToList();
         return defs.Where(d=>d.Kind=="Universe"||rows.Any(m=>d.Titles.Any(t=>Matches(m,t))||(d.Kind=="Franchise"&&Name(m).Equals(d.Name,StringComparison.OrdinalIgnoreCase)))).ToList();
     }
     public static IEnumerable<string> Groups(Media m,IReadOnlyList<FranchiseDefinition> defs,IReadOnlySet<string> visible){
@@ -179,6 +189,16 @@ public static bool Matches(Media m,FranchiseTitle t)=>m.Type=="Movie"&&((m.TmdbI
         var rows=input.Where(m=>m.Available&&m.Type=="Movie").ToList();
         return defs.Where(d=>d.Kind=="Universe"||visible.Contains(d.Name)).SelectMany(d=>d.Titles.Where(t=>!rows.Any(m=>Matches(m,t))).Select(t=>new MissingRow(d.Name,t.Title,t.Year,"Missing — "+d.Kind))).OrderBy(r=>r.Collection).ThenBy(r=>r.Year).ThenBy(r=>r.Title).ToList();
     }
+    public static async Task<int> RecoverCollectionIds(IEnumerable<Media> input,Metadata api,CancellationToken ct,Action<Media>? saved=null){
+ var rows=input.Where(m=>m.Available&&m.Type=="Movie").ToList();int changed=0;
+ foreach(var group in rows.Where(m=>m.CollectionId==0&&!string.IsNullOrWhiteSpace(Name(m))).GroupBy(Name,StringComparer.OrdinalIgnoreCase)){
+ ct.ThrowIfCancellationRequested();var known=rows.Where(m=>Name(m).Equals(group.Key,StringComparison.OrdinalIgnoreCase)&&m.CollectionId>0).Select(m=>m.CollectionId).Distinct().ToList();
+ foreach(var query in group.Key=="Jurassic Park Collection"?new[]{"Jurassic Park","Jurassic World"}:new[]{group.Key}){
+ var j=await api.Get("search/collection?query="+Uri.EscapeDataString(query),ct);known.AddRange(j.GetProperty("results").EnumerateArray().Where(x=>Canonical(Metadata.S(x,"name")).Equals(group.Key,StringComparison.OrdinalIgnoreCase)).Select(x=>Metadata.I(x,"id")).Where(id=>id>0));}
+ var candidates=new List<(int CollectionId,FranchiseTitle Title)>();
+ foreach(var id in known.Distinct()){var detail=await api.Get($"collection/{id}",ct);if(!Canonical(Metadata.S(detail,"name")).Equals(group.Key,StringComparison.OrdinalIgnoreCase))continue;foreach(var t in detail.GetProperty("parts").EnumerateArray())candidates.Add((id,new(Metadata.S(t,"title"),Metadata.Year(Metadata.S(t,"release_date")),Metadata.I(t,"id"))));}
+ foreach(var m in group){var matches=candidates.Where(t=>Matches(m,t.Title)).Distinct().ToList();if(matches.Count!=1)continue;m.CollectionId=matches[0].CollectionId;if(m.Collection=="")m.Collection=group.Key;if(m.TmdbId==0)m.TmdbId=matches[0].Title.Id;changed++;saved?.Invoke(m);}
+ }return changed;}
     public static async Task<List<FranchiseDefinition>> RefreshOnline(IEnumerable<Media> input,Metadata api,CancellationToken ct){
         var rows=input.Where(m=>m.Available&&m.Type=="Movie"&&m.CollectionId>0).ToList();
         var ids=rows.Select(m=>m.CollectionId).Distinct().ToList();
@@ -193,7 +213,7 @@ public static bool Matches(Media m,FranchiseTitle t)=>m.Type=="Movie"&&((m.TmdbI
                 if(!DateTime.TryParseExact(date,"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var released)||released.Date>DateTime.Today)continue;
                 int key=Metadata.I(t,"id");if(key>0)titles.Add(new(Metadata.S(t,"title"),released.Year,key));
             }
-            if(name!=""&&titles.Count>0)result.Add(new(name,"Franchise",titles,"TMDB released films — "+DateTime.Today.ToString("yyyy-MM-dd")));
+            if(name!=""&&titles.Count>0)result.Add(new(name,"Franchise",titles,"TMDB released films — "+DateTime.Today.ToString("yyyy-MM-dd"),id));
         }
         return result;
     }

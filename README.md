@@ -64,3 +64,6 @@ Combined TV episodes support spaced and compact E-prefixed ranges. Matching lock
 
 ### v1.4.4
 Recalculate television completeness against current grouped local records using the fetched episode checklist; Collections refresh now checks TV when a series is selected. Episode diagnostics shows stored and counted episode numbers and provider checklist. Conflicting NFO is ignored only when filename and stored numbering agree.
+
+### v1.4.5
+Recover missing TMDB collection IDs by exact collection search and verified member identity, including locked records without IDs. Jurassic Park curated checklist, Mandalorian title alias, editable collection IDs, and explicit Link missing movie action. No media files changed.

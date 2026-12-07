@@ -64,3 +64,10 @@ var roseSnapshot=new TvSnapshot("TheTVDB • official","official","Automatic",fa
 Assert(roseSnapshot.Evaluate("Rose Red",rose.Take(1).ToList()).Summary.Owned==1,"Initial checklist with one local episode");
 var roseCheck=roseSnapshot.Evaluate("Rose Red",rose);
 Assert(roseCheck.Summary.Owned==3&&roseCheck.Summary.Missing==0&&roseCheck.Missing.Count==0,"Rose Red screenshot filename regression and refreshed inventory");
+
+var jurassic=new List<Media>{M("Jurassic Park",1993,0,"Jurassic Park Collection"),M("The Lost World: Jurassic Park",1997,0,"Jurassic Park Collection"),M("Jurassic Park III",2001,0,"Jurassic Park Collection"),M("Jurassic World",2015,0,"Jurassic Park Collection"),M("Jurassic World Rebirth",2025,0,"Jurassic Park Collection")};
+var jd=FranchiseCatalog.Definitions(jurassic,[]);var jv=FranchiseCatalog.Visible(jurassic,jd);
+var js=FranchiseCatalog.Summaries(jurassic,jd,jv).Single(s=>s.Collection=="Jurassic Park Collection");
+Assert(js.Owned==5&&js.Total==7&&js.Missing==2,"Jurassic franchise works without stored collection IDs");
+Assert(FranchiseCatalog.Matches(M("The Mandalorian and Grogu",2026,0),new("Star Wars: The Mandalorian and Grogu",2026)),"Mandalorian title alias");
+Assert(!FranchiseCatalog.Matches(M("Jurassic Park",1993,999),new("Jurassic Park",1993,329)),"Conflicting known movie IDs not matched by title");
