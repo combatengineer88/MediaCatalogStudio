@@ -70,3 +70,6 @@ Recover missing TMDB collection IDs by exact collection search and verified memb
 
 ### v1.4.6
 Embedded approved Windows application, window and installer artwork.
+
+### v1.5.0
+Offline Help Center: full-text search, linked topics, persistent getting-started checklist, context-sensitive F1, direct tab navigation, and copyable instructions. Existing API settings unchanged.
