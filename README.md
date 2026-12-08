@@ -67,3 +67,6 @@ Recalculate television completeness against current grouped local records using 
 
 ### v1.4.5
 Recover missing TMDB collection IDs by exact collection search and verified member identity, including locked records without IDs. Jurassic Park curated checklist, Mandalorian title alias, editable collection IDs, and explicit Link missing movie action. No media files changed.
+
+### v1.4.6
+Embedded approved Windows application, window and installer artwork.
