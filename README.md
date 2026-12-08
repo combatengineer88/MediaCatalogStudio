@@ -73,3 +73,6 @@ Embedded approved Windows application, window and installer artwork.
 
 ### v1.5.0
 Offline Help Center: full-text search, linked topics, persistent getting-started checklist, context-sensitive F1, direct tab navigation, and copyable instructions. Existing API settings unchanged.
+
+### v1.5.1
+High-contrast menu styling in both themes; persistent TV episode checklist cache with named episode properties, series identity/order/provider validation, last successful check date and recalculation on startup. Refresh TV episodes once after upgrade to populate the new cache. Failed or canceled refreshes retain compatible previous results.

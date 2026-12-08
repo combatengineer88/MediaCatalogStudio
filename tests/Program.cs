@@ -71,3 +71,17 @@ var js=FranchiseCatalog.Summaries(jurassic,jd,jv).Single(s=>s.Collection=="Juras
 Assert(js.Owned==5&&js.Total==7&&js.Missing==2,"Jurassic franchise works without stored collection IDs");
 Assert(FranchiseCatalog.Matches(M("The Mandalorian and Grogu",2026,0),new("Star Wars: The Mandalorian and Grogu",2026)),"Mandalorian title alias");
 Assert(!FranchiseCatalog.Matches(M("Jurassic Park",1993,999),new("Jurassic Park",1993,329)),"Conflicting known movie IDs not matched by title");
+
+var cacheDir=System.IO.Path.Combine(System.IO.Path.GetTempPath(),Guid.NewGuid().ToString("N"));
+try{
+ var cacheFile=System.IO.Path.Combine(cacheDir,"tv-checklists.json");
+ var saved=new Dictionary<string,CachedTvChecklist>{{"tvdb:123",CachedTvChecklist.From(roseSnapshot,rose)}};
+ TvChecklistCache.Save(cacheFile,saved);var restored=TvChecklistCache.Load(cacheFile)["tvdb:123"];
+ Assert(restored.Episodes.Count==3&&restored.Episodes[2].Episode==3&&restored.Episodes[2].Name=="Part 3","TV checklist round trip preserves episode numbers and names");
+ Assert(restored.Compatible(rose,"Automatic",false),"Saved checklist compatible after restart");
+ Assert(restored.Snapshot().Evaluate("Rose Red",rose).Summary.Owned==3,"Restart recomputes full series ownership");
+ Assert(restored.Snapshot().Evaluate("Rose Red",rose.Take(1).ToList()).Summary.Missing==2,"Restart uses current local inventory");
+ Assert(!restored.Compatible(rose,"TMDB",false)&&!restored.Compatible(rose,"Automatic",true),"Provider and specials changes invalidate checklist");
+ rose[0].TvOrder="dvd";Assert(!restored.Compatible(rose,"Automatic",false),"Episode order change invalidates checklist");rose[0].TvOrder="official";
+ rose[0].TvdbId=999;Assert(!restored.Compatible(rose,"Automatic",false),"Changed series identity invalidates checklist");
+}finally{if(System.IO.Directory.Exists(cacheDir))System.IO.Directory.Delete(cacheDir,true);}
