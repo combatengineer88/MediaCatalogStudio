@@ -3,8 +3,25 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 namespace MediaCatalogStudio;
 public static class EpisodeCoverage {
+ public static bool TryParseManual(string? text,out int[] episodes){
+ episodes=[];if(string.IsNullOrWhiteSpace(text)||text.Trim()=="-1")return true;
+ var set=new SortedSet<int>();foreach(var part in text.Split(',')){
+ var match=Regex.Match(part.Trim(),@"^(?<first>[0-9]{1,4})(?:\s*[-–—]\s*(?<last>[0-9]{1,4}))?$");
+ if(!match.Success||!int.TryParse(match.Groups["first"].Value,out int first)||first<1||first>9999)return false;
+ int last=first;if(match.Groups["last"].Success&&(!int.TryParse(match.Groups["last"].Value,out last)||last<first||last>9999))return false;
+ if(last-first>499)return false;for(int i=first;i<=last;i++)set.Add(i);if(set.Count>500)return false;
+ }
+ episodes=set.ToArray();return episodes.Length>0;
+ }
+ public static string Display(Media m){
+ if(m.Type!="TV")return "";var numbers=Numbers(m).OrderBy(e=>e.Season).ThenBy(e=>e.Episode).ToList();
+ if(numbers.Count==0)return "Unresolved";
+ return numbers.All(e=>e.Season==m.Season)?string.Join(",",numbers.Select(e=>e.Episode)):string.Join(", ",numbers.Select(e=>$"S{e.Season:00}E{e.Episode:00}"));
+ }
+
  public static HashSet<(int Season,int Episode)> Numbers(Media m){
  var result=new HashSet<(int Season,int Episode)>();
+ if(!string.IsNullOrWhiteSpace(m.EpisodeList)){if(m.Season>=0&&TryParseManual(m.EpisodeList,out var manual)&&manual.Length>0)foreach(var e in manual)result.Add((m.Season,e));return result;}
  // Matching locked metadata preserves combined coverage; conflicting corrections win.
  
  var stem=Path.GetFileNameWithoutExtension(m.Path);

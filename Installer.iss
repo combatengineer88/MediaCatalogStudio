@@ -2,11 +2,11 @@
 SetupIconFile=src\MediaCatalogStudio.ico
 AppId=MediaCatalogStudio
 AppName=Media Catalog Studio
-AppVersion=1.5.1
+AppVersion=1.5.2
 DefaultDirName={localappdata}\Programs\MediaCatalogStudio
 PrivilegesRequired=lowest
 OutputDir=dist
-OutputBaseFilename=MediaCatalogStudio_1.5.1_Setup
+OutputBaseFilename=MediaCatalogStudio_1.5.2_Setup
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible

@@ -76,3 +76,6 @@ Offline Help Center: full-text search, linked topics, persistent getting-started
 
 ### v1.5.1
 High-contrast menu styling in both themes; persistent TV episode checklist cache with named episode properties, series identity/order/provider validation, last successful check date and recalculation on startup. Refresh TV episodes once after upgrade to populate the new cache. Failed or canceled refreshes retain compatible previous results.
+
+### v1.5.2
+Edit metadata now accepts explicit same-season episode lists (1,2), ranges (1-4), and mixed lists (1-3,5). Blank or -1 restores automatic filename/sidecar coverage. Explicit coverage takes precedence over automatic detection, persists in the existing JSON catalog records, and is shown in the Episodes column and counted uniquely in TV completeness and organized text export. Existing caches are recalculated without a new online scan when identity/order is unchanged. No original media files are changed.

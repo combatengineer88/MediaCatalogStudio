@@ -85,3 +85,21 @@ try{
  rose[0].TvOrder="dvd";Assert(!restored.Compatible(rose,"Automatic",false),"Episode order change invalidates checklist");rose[0].TvOrder="official";
  rose[0].TvdbId=999;Assert(!restored.Compatible(rose,"Automatic",false),"Changed series identity invalidates checklist");
 }finally{if(System.IO.Directory.Exists(cacheDir))System.IO.Directory.Delete(cacheDir,true);}
+
+foreach(var entry in new[]{"1,2","1-2","2,1,2","1 – 2"})Assert(EpisodeCoverage.TryParseManual(entry,out var list)&&list.SequenceEqual(new[]{1,2}),"Manual episode list: "+entry);
+Assert(EpisodeCoverage.TryParseManual("1-3,5",out var mixed)&&mixed.SequenceEqual(new[]{1,2,3,5}),"Mixed range and list");
+foreach(var invalid in new[]{"0","2-1","1,,2","1-","-2","1-9999","a"})Assert(!EpisodeCoverage.TryParseManual(invalid,out _),"Invalid episode input: "+invalid);
+Assert(EpisodeCoverage.TryParseManual("-1",out var auto)&&auto.Length==0,"Automatic episode detection sentinel");
+var joinedA=new Media{Type="TV",Title="Les Misérables",Year=2000,TmdbId=43512,Season=1,Episode=1,EpisodeList="1,2",Locked=true,Path=@"I:\Shows\Les miserables\Les Miserables S01E01.avi"};
+var joinedB=new Media{Type="TV",Title="Les Misérables",Year=2000,TmdbId=43512,Season=1,Episode=3,EpisodeList="3,4",Locked=true,Path=@"I:\Shows\Les miserables\Les Miserables S01E03.avi"};
+var joinedExpected=Enumerable.Range(1,4).Select(i=>(1,i,"Part "+i,"2000-01-01")).ToList();
+var reloaded=System.Text.Json.JsonSerializer.Deserialize<Media>(System.Text.Json.JsonSerializer.Serialize(joinedA))!;
+Assert(reloaded.EpisodeList=="1,2"&&EpisodeCoverage.Numbers(reloaded).SetEquals(new[]{(1,1),(1,2)}),"Manual coverage survives persistence");
+var joinedCheck=TvMatching.Evaluate("Les Misérables","TV",joinedExpected,new(){reloaded,joinedB},false,today);
+Assert(joinedCheck.Summary.Owned==4&&joinedCheck.Summary.Missing==0,"Two joined files count four episodes");
+Assert(TvMatching.Evaluate("Les Misérables","TV",joinedExpected,new(){reloaded,joinedB,new Media{Type="TV",Season=1,Episode=2,Path="duplicate.avi"}},false,today).Summary.Owned==4,"Overlap does not double count");
+var joinedText=TextCatalog.Render(new[]{reloaded,joinedB});
+Assert(joinedText.Contains("S01E01")&&joinedText.Contains("S01E02")&&joinedText.Contains("S01E03")&&joinedText.Contains("S01E04"),"Text export includes all covered episodes");
+joinedA.Path=@"I:\Shows\Les miserables\Les Miserables S01E01-E02.avi";joinedA.EpisodeList="1";
+Assert(EpisodeCoverage.Numbers(joinedA).SetEquals(new[]{(1,1)}),"Explicit single episode overrides filename range");
+joinedA.EpisodeList="";Assert(EpisodeCoverage.Numbers(joinedA).SetEquals(new[]{(1,1),(1,2)}),"Clearing manual coverage restores filename range");
