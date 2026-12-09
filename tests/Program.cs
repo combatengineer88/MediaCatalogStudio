@@ -103,3 +103,16 @@ Assert(joinedText.Contains("S01E01")&&joinedText.Contains("S01E02")&&joinedText.
 joinedA.Path=@"I:\Shows\Les miserables\Les Miserables S01E01-E02.avi";joinedA.EpisodeList="1";
 Assert(EpisodeCoverage.Numbers(joinedA).SetEquals(new[]{(1,1)}),"Explicit single episode overrides filename range");
 joinedA.EpisodeList="";Assert(EpisodeCoverage.Numbers(joinedA).SetEquals(new[]{(1,1),(1,2)}),"Clearing manual coverage restores filename range");
+
+var maintenanceRoot=System.IO.Path.Combine(System.IO.Path.GetTempPath(),Guid.NewGuid().ToString("N"));
+try{
+ System.IO.Directory.CreateDirectory(maintenanceRoot);
+ var present=System.IO.Path.Combine(maintenanceRoot,"present.mkv");System.IO.File.WriteAllText(present,"test");
+ Assert(!CatalogMaintenance.ConfirmMissing(maintenanceRoot,present),"Existing file retained");
+ Assert(CatalogMaintenance.ConfirmMissing(maintenanceRoot,System.IO.Path.Combine(maintenanceRoot,"deleted.mkv")),"Deleted file confirmed");
+ Assert(CatalogMaintenance.ConfirmMissing(maintenanceRoot,System.IO.Path.Combine(maintenanceRoot,"removed folder","episode.mkv")),"Deleted subfolder confirmed");
+ Assert(!CatalogMaintenance.ConfirmMissing(System.IO.Path.Combine(maintenanceRoot,"offline"),System.IO.Path.Combine(maintenanceRoot,"offline","file.mkv")),"Offline root retained");
+ Assert(!CatalogMaintenance.ConfirmMissing(maintenanceRoot,System.IO.Path.Combine(maintenanceRoot,"..","outside.mkv")),"Outside source retained");
+ var unlocked=new Media{Locked=true,Title="Example",EpisodeList="1,2"};CatalogMaintenance.Unlock(unlocked);Assert(!unlocked.Locked&&unlocked.Status=="Review required"&&unlocked.EpisodeList=="1,2","Unlock preserves explicit episode coverage");
+ var oldDb=Store.Db;try{Store.Db=System.IO.Path.Combine(maintenanceRoot,"test.sqlite");Store.Save(new[]{new Media{Path=present},new Media{Path="obsolete"}});Store.Delete(new[]{"obsolete"});Assert(Store.Load().Count==1&&Store.Load()[0].Path==present&&System.IO.File.Exists(present),"Catalog delete persists without touching media");}finally{Store.Db=oldDb;}
+}finally{System.IO.Directory.Delete(maintenanceRoot,true);}
